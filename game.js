@@ -1,3 +1,48 @@
+// Theme Management
+class ThemeManager {
+    constructor() {
+        this.THEME_KEY = 'memoryGameTheme';
+        this.DARK_THEME = 'dark';
+        this.LIGHT_THEME = 'light';
+        this.initTheme();
+    }
+
+    initTheme() {
+        const savedTheme = localStorage.getItem(this.THEME_KEY) || this.LIGHT_THEME;
+        this.setTheme(savedTheme);
+    }
+
+    setTheme(theme) {
+        if (theme === this.DARK_THEME) {
+            document.body.classList.add('dark-theme');
+            localStorage.setItem(this.THEME_KEY, this.DARK_THEME);
+            this.updateThemeButtonText(true);
+        } else {
+            document.body.classList.remove('dark-theme');
+            localStorage.setItem(this.THEME_KEY, this.LIGHT_THEME);
+            this.updateThemeButtonText(false);
+        }
+    }
+
+    toggleTheme() {
+        const isDarkTheme = document.body.classList.contains('dark-theme');
+        const newTheme = isDarkTheme ? this.LIGHT_THEME : this.DARK_THEME;
+        this.setTheme(newTheme);
+    }
+
+    updateThemeButtonText(isDark) {
+        const button = document.getElementById('themeToggleBtn');
+        if (button) {
+            button.textContent = isDark ? '☀️ Light Mode' : '🌙 Dark Mode';
+        }
+    }
+
+    getCurrentTheme() {
+        return document.body.classList.contains('dark-theme') ? this.DARK_THEME : this.LIGHT_THEME;
+    }
+}
+
+// Memory Game Class
 class MemoryGame {
     constructor(boardElementId) {
         this.gameBoard = document.getElementById(boardElementId);
@@ -225,6 +270,9 @@ class MemoryGame {
 
 // Initialize game when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+    // Initialize theme manager
+    const themeManager = new ThemeManager();
+    
     const game = new MemoryGame('gameBoard');
     game.initializeGame();
     
@@ -233,6 +281,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (restartBtn) {
         restartBtn.addEventListener('click', () => {
             game.resetGame();
+        });
+    }
+    
+    // Add theme toggle button event listener
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            themeManager.toggleTheme();
         });
     }
     
@@ -246,4 +302,5 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Make game instance globally accessible for debugging/testing
     window.game = game;
+    window.themeManager = themeManager;
 });
